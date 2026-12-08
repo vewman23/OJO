@@ -46,6 +46,7 @@
   interruptores.forEach((boton, i) => {
     boton.addEventListener('click', () => {
       if (abierta) return;
+      puerta.classList.add('tocada'); // se va el "Sintoniza la radio"
       giros[i] += 1; // un cuarto de vuelta en el sentido del reloj
       if (pintar() === CLAVE.length) abrir();
     });

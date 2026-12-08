@@ -1382,3 +1382,34 @@ picture { display: contents; }
 @keyframes quitar {
   to { visibility: hidden; }
 }
+
+/* "Sintoniza la radio": en el centro de la radio, apareciendo y desapareciendo.
+   Se va al tocar un interruptor. Para cambiar el ritmo: los segundos de animation */
+#sintoniza {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: max-content;
+  font: clamp(26px, 6vmin, 72px)/1.1 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 12px #000, 0 0 20px #000;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.5s ease;
+}
+
+#sintoniza span {
+  animation: sintonizar 2.8s ease-in-out infinite;
+}
+
+#puerta.tocada #sintoniza {
+  opacity: 0;
+}
+
+@keyframes sintonizar {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 1; }
+}
