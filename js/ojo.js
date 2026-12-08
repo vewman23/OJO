@@ -12,9 +12,12 @@ const iris = document.getElementById('iris');
 // textos: arriba del todo, la invitacion; tras los dos toques, el lema
 const aviso = document.getElementById('aviso');
 const lema = document.getElementById('lema');
+// en el movil no hay dos toques (no los detecta bien): solo scroll
+const movil = window.matchMedia('(pointer: coarse), (orientation: portrait)');
 const avisar = () => {
   const arribaDelTodo = window.scrollY <= 50;
-  const tocado = ojo.classList.contains('esquina');
+  // en el movil se da por tocado: sale el lema y se puede bajar desde el principio
+  const tocado = movil.matches || ojo.classList.contains('esquina');
   aviso.classList.toggle('oculto', !arribaDelTodo || tocado);
   lema.classList.toggle('visible', arribaDelTodo && tocado);
   // mientras pide los dos toques, no se puede bajar
@@ -72,6 +75,7 @@ const mirarScroll = () => {
   ojo.classList.toggle('centro', alFondo && !alOjazo);
   avisar();
 };
+movil.addEventListener('change', avisar);
 window.addEventListener('scroll', mirarScroll);
 mirarScroll();
 
@@ -82,6 +86,7 @@ interior.addEventListener('pointerleave', () => ojo.classList.remove('cerrado'))
 
 // dos toques (o doble clic) en el ojo: va arriba a la derecha; otros dos, vuelve
 interior.addEventListener('dblclick', () => {
+  if (movil.matches) return;
   ojo.classList.toggle('esquina');
   avisar();
 });

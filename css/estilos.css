@@ -1285,3 +1285,27 @@ html.en-final .angel {
   /* sin las copias fantasma detras del gloton */
   .eco-gloton1, .eco-gloton2 { display: none; }
 }
+
+/* movil, al empezar: sin "dale dos toques"; el ojo algo mas arriba y el lema debajo */
+@media (pointer: coarse), (orientation: portrait) {
+  #aviso { display: none; }
+
+  #ojo:not(.arriba) {
+    top: 42%;
+    width: min(90vw, calc(58vh * 1614 / 1064));
+  }
+
+  #lema {
+    top: 74%;
+    font-size: clamp(24px, 7vmin, 60px);
+    text-shadow: 0 0 6px #000, 0 0 12px #000;
+  }
+}
+
+/* en vertical, el lema cabe en el hueco negro entre las columnas */
+@media (orientation: portrait) {
+  #lema {
+    width: 56vw;
+    font-size: clamp(18px, 5vw, 56px);
+  }
+}
