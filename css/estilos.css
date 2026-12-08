@@ -7,7 +7,6 @@ html, body, body * {
 body {
   margin: 0;
   height: 1000vh; /* espacio para las ocho fases del scroll; todo lo demas es fijo */
-  overflow-x: hidden;
   background: #000;
 }
 

@@ -13,7 +13,13 @@
   // mientras la radio este puesta, la pagina no baja
   history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
-  document.documentElement.classList.add('sin-bajar');
+  // en pantallas tactiles no se usa overflow:hidden (en iPhone la pagina se quedaba
+  // sin scroll): basta con frenar el dedo sobre la propia radio, que luego se quita
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    puerta.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  } else {
+    document.documentElement.classList.add('sin-bajar');
+  }
 
   function pintar() {
     interruptores.forEach((boton, i) => {
@@ -32,6 +38,7 @@
     setTimeout(() => puerta.classList.add('abierta'), 1400);
     setTimeout(() => {
       puerta.remove();
+      window.scrollTo(0, 0);
       document.documentElement.classList.remove('sin-bajar');
     }, 3200);
   }
