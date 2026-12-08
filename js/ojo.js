@@ -173,3 +173,11 @@ document.getElementById('boton-inicio').addEventListener('click', () => {
   }, 600);
   setTimeout(() => telon.classList.remove('cerrado'), 1500);
 });
+
+// en el movil se van preparando todos los dibujos mientras esta la radio:
+// asi no hay tiron la primera vez que entra cada uno
+if (movil.matches) {
+  window.addEventListener('load', async () => {
+    for (const img of document.images) await img.decode().catch(() => {});
+  });
+}

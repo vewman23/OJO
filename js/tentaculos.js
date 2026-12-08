@@ -13,6 +13,12 @@ const PAUSA = MOVIL ? 66 : 0;   // milisegundos minimos entre fotogramas
 function tentaculo(id, src, { linea, pegado, punta }) {
   const lienzo = document.getElementById(id);
   const pincel = lienzo.getContext('2d');
+  if (MOVIL) {
+    // lienzo a la mitad: las medidas del dibujo siguen siendo las mismas
+    lienzo.width /= 2;
+    lienzo.height /= 2;
+    pincel.scale(0.5, 0.5);
+  }
   const img = new Image();
   let ultimo = 0;
 
@@ -23,7 +29,7 @@ function tentaculo(id, src, { linea, pegado, punta }) {
       // escondido no hace falta redibujar
       if (!lienzo.classList.contains('fuera') || ahora - ultimo < PAUSA) return;
       ultimo = ahora;
-      pincel.clearRect(0, 0, lienzo.width, lienzo.height);
+      pincel.clearRect(0, 0, lienzo.width * 2, lienzo.height * 2);
       for (let x = 0; x < img.width; x += FRANJA) {
         const ancho = Math.min(FRANJA, img.width - x);
         // distancia al borde recto, que no se mueve: la ola nace ahi

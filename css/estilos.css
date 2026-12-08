@@ -1339,3 +1339,46 @@ picture { display: contents; }
 @media (orientation: portrait) {
   .cuerda { background-image: url('../img/m/cuerda-v.webp'); }
 }
+
+/* movil, movimientos fluidos: todo lo que entra se desliza con transform, que lo mueve
+   la tarjeta grafica sin volver a pintar la pantalla */
+@media (pointer: coarse), (orientation: portrait) {
+  /* los personajes ya no se mueven cambiando left / right */
+  #personaje1, #personaje2 {
+    transition: transform 0.8s ease, visibility 0s 0.8s;
+  }
+
+  #personaje1 {
+    right: calc(50% - 0.8vmin);
+    transform: translate(-100vw, -50%);
+  }
+
+  #personaje2 {
+    left: calc(50% - 0.4vmin);
+    transform: translate(100vw, -50%);
+  }
+
+  #personaje1.fuera, #personaje2.fuera {
+    transform: translate(0, -50%);
+    transition: transform 0.8s ease;
+  }
+
+  /* capa propia, preparada de antemano */
+  #mano, #mano2, #escena, #personaje1, #personaje2, #trono, #tent1, #tent2,
+  #ojazo, #figura, #gloton2 {
+    will-change: transform;
+  }
+
+  /* el ojo se queda quieto: su balanceo obligaba a repintar sin parar */
+  #ojo { animation: none; }
+
+  /* los bordes oscurecidos son otra capa a pantalla completa: fuera */
+  body::before { display: none; }
+
+  /* el fundido del principio desaparece del todo cuando termina */
+  html::after { animation: fundido 3s ease-in-out forwards, quitar 0s 3s forwards; }
+}
+
+@keyframes quitar {
+  to { visibility: hidden; }
+}
