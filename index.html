@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ojo</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+
+    <!-- van antes que el ojo para quedar detras -->
+    <picture>
+      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <img class="pilar a" src="img/pilar-h.png?v=2" alt="" />
+    </picture>
+    <picture>
+      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <img class="pilar b" src="img/pilar-h.png?v=2" alt="" />
+    </picture>
+    <picture>
+      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <img class="pilar c" src="img/pilar-h.png?v=2" alt="" />
+    </picture>
+    <picture>
+      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <img class="pilar d" src="img/pilar-h.png?v=2" alt="" />
+    </picture>
+
+    <div id="ojo">
+      <img
+        id="fondo"
+        src="img/ojo.png?v=2"
+        alt="Dibujo a tinta de un ojo"
+      />
+      <div id="interior">
+        <img id="iris" src="img/iris.png?v=2" alt="" />
+      </div>
+      <img id="parpado" src="img/parpado.png?v=2" alt="" />
+    </div>
+
+    <!-- fase 1: pregunta entre las dos manos -->
+    <p id="avaricia">
+      Nuestra avaricia no solo es monetaria.
+      <br />
+      <br />
+      ¿En qué situaciones te muestras más avaricioso?
+    </p>
+
+    <img
+      id="mano"
+      src="img/mano.png"
+      alt="Dibujo de una mano llena de monedas"
+    />
+
+    <img
+      id="mano2"
+      src="img/mano2.png"
+      alt="Dibujo de otra mano llena de monedas"
+    />
+
+    <!-- fase 2: pregunta sobre la escena de las escaleras -->
+    <p id="peso">¿Cuánto te puede llegar a pesar hacer una tarea cotidiana?</p>
+
+    <img id="escena-fondo" src="img/escena.png" alt="" />
+    <img
+      id="escena"
+      src="img/escena.png"
+      alt="Dibujo de tres figuras cargando monedas por unas escaleras"
+    />
+
+    <!-- fase 3: los dos personajes, uno por cada lado -->
+    <!-- fase 3: la frase partida, una mitad en cada hueco -->
+    <p id="mitad" class="mitades">Solo la mitad</p>
+    <p id="basta" class="mitades">no basta</p>
+
+    <img
+      id="personaje1"
+      src="img/personaje1.png"
+      alt="Dibujo de una figura con cabeza de ojo mirando a la derecha"
+    />
+    <img
+      id="personaje2"
+      src="img/personaje2.png"
+      alt="Dibujo de una figura con cabeza de ojo mirando a la izquierda"
+    />
+
+    <!-- fase 4: empieza ampliada en la figura de la silla y se aleja al hacer scroll -->
+    <!-- va antes que el trono para quedar detras de el -->
+    <p id="guerra">
+      <span>La</span>
+      <span>guerra</span>
+      <span>nunca</span>
+      <span>cambia</span>
+    </p>
+    <img
+      id="trono"
+      src="img/trono.png"
+      alt="Dibujo de una calavera sentada en un trono sobre un monton de cuerpos y armas"
+    />
+
+    <!-- fase 5: las dos figuras con tentaculos; alto = el de la imagen + 2 margenes de 90 -->
+    <!-- fase 5: dos frases curvas que rodean el ojo, arriba y abajo -->
+    <svg
+      id="secreto"
+      viewBox="0 0 600 500"
+      role="img"
+      aria-label="Sé tu pequeño secreto, tu pequeño y perverso secreto"
+    >
+      <path id="arco-arriba" d="M 55 245 A 245 145 0 0 1 545 245" fill="none" />
+      <path id="arco-abajo" d="M 30 250 A 270 185 0 0 0 570 250" fill="none" />
+      <text>
+        <textPath href="#arco-arriba" startOffset="50%">
+          Sé tu pequeño secreto
+        </textPath>
+      </text>
+      <text>
+        <textPath href="#arco-abajo" startOffset="50%">
+          tu pequeño y perverso secreto
+        </textPath>
+      </text>
+    </svg>
+
+    <canvas
+      id="tent1"
+      width="1266"
+      height="1542"
+      role="img"
+      aria-label="Dibujo de una mujer tumbada entre tentaculos"
+    ></canvas>
+    <canvas
+      id="tent2"
+      width="1400"
+      height="1562"
+      role="img"
+      aria-label="Dibujo de un hombre que alza un punal entre tentaculos"
+    ></canvas>
+
+    <!-- fase 6: primero entra el ojo grande; la figura va despues en el HTML para quedar encima -->
+    <!-- fase 6: la pregunta partida, una parte a cada lado -->
+    <p id="poder" class="reyes">¿Cuántas ganas de poder tienes como para ser</p>
+    <p id="rey" class="reyes">el rey de los ciegos?</p>
+
+    <img
+      id="ojazo"
+      src="img/ojazo.png"
+      alt="Dibujo de un gran ojo al que se agarran unas figuras"
+    />
+    <img
+      id="figura"
+      src="img/figura.png"
+      alt="Dibujo de una figura que hace equilibrio sobre una mano"
+    />
+
+    <!-- texto de bienvenida: solo al principio -->
+    <p id="aviso">Dale dos toques al ojo</p>
+    <!-- sale tras los dos toques -->
+    <p id="lema">
+      Abandonad toda esperanza
+      <br />
+      los que entráis aquí
+    </p>
+
+    <!-- fase 7: los dos glotones, que entran por los lados y se tocan por las mesas -->
+    <!-- la frase: va antes que los glotones para que la palabra grande quede detras -->
+    <p id="tortura">Cuando la tortura pasó a ser</p>
+    <h1 id="placer">un placer</h1>
+    <div id="gloton1">
+      <img
+        class="cuerpo"
+        src="img/gloton1.png"
+        alt="Dibujo de un hombre atado a una silla con la boca abierta ante una brocheta de comida"
+      />
+    </div>
+    <div id="gloton2">
+      <picture>
+        <source media="(orientation: portrait)" srcset="img/gloton2-movil.png" />
+      <img
+        class="cuerpo"
+        src="img/gloton2.png"
+        alt="Dibujo de un hombre atado a una silla al que una maquina mete comida en la boca"
+      />
+      </picture>
+    </div>
+
+    <!-- fase 8: el ojo en primer plano, rodeado por la pregunta -->
+    <svg
+      id="pecado"
+      viewBox="0 0 600 500"
+      role="img"
+      aria-label="¿Conoce al artista? ¿Descubre su trabajo?"
+    >
+      <path
+        id="pecado-arriba"
+        d="M 55 245 A 245 145 0 0 1 545 245"
+        fill="none"
+      />
+      <path
+        id="pecado-abajo"
+        d="M 30 250 A 270 185 0 0 0 570 250"
+        fill="none"
+      />
+      <text>
+        <textPath href="#pecado-arriba" startOffset="50%">
+          ¿Conoce al artista?
+        </textPath>
+      </text>
+      <text>
+        <textPath href="#pecado-abajo" startOffset="50%">
+          ¿Descubre su trabajo?
+        </textPath>
+      </text>
+    </svg>
+
+    <!-- fase 8: los dos botones, a la web y al Instagram del artista -->
+    <a
+      id="boton-si"
+      class="boton"
+      href="https://manuelruizrosell.es/"
+      target="_blank"
+      rel="noopener"
+    >
+      Web
+    </a>
+    <a
+      id="boton-vale"
+      class="boton"
+      href="https://www.instagram.com/manuel_rll/"
+      target="_blank"
+      rel="noopener"
+    >
+      Insta
+    </a>
+
+    <!-- la cuerda: va despues de las columnas y los personajes para pasar por encima -->
+    <div class="cuerda arriba-c"></div>
+    <div class="cuerda abajo-c"></div>
+
+    <!-- los angeles, sobre la union de las columnas y por delante de la cuerda -->
+    <img
+      id="angel1"
+      class="angel"
+      src="img/angel1.png"
+      alt="Dibujo de un angel que toca una trompeta"
+    />
+    <img
+      id="angel2"
+      class="angel"
+      src="img/angel2.png"
+      alt="Dibujo de un angel que cae con una trompeta en la mano"
+    />
+
+    <!-- la entrada: la radio. Tapa la web hasta acertar la combinacion -->
+    <div id="puerta">
+      <div id="radio">
+        <img class="mueble" src="img/radio.png" alt="Dibujo de una radio antigua" />
+        <div id="esfera">
+          <img class="disco" src="img/esfera.png" alt="" />
+          <img id="aguja" src="img/aguja.png" alt="" />
+        </div>
+        <button type="button" class="interruptor uno">
+          <img src="img/interruptor1.png" alt="" />
+        </button>
+        <button type="button" class="interruptor dos">
+          <img src="img/interruptor2.png" alt="" />
+        </button>
+        <button type="button" class="interruptor tres">
+          <img src="img/interruptor3.png" alt="" />
+        </button>
+      </div>
+    </div>
+
+    <!-- musica de fondo y boton para apagarla -->
+    <audio id="musica" src="audio/musica.m4a" loop preload="auto"></audio>
+    <button id="boton-sonido" type="button" aria-label="Poner la música">
+      <img src="img/oreja.png" alt="" />
+    </button>
+
+    <!-- solo en la pantalla final: volver al principio -->
+    <button id="boton-inicio" type="button" aria-label="Volver al inicio">
+      <img src="img/casa.png" alt="" />
+    </button>
+    <div id="telon"></div>
+
+    <script src="js/radio.js"></script>
+    <script src="js/musica.js"></script>
+    <script src="js/ojo.js"></script>
+    <script src="js/tentaculos.js"></script>
+    <script src="js/letargo.js"></script>
+    <script src="js/pelicula.js"></script>
+  </body>
+</html>

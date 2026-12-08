@@ -1,0 +1,1287 @@
+/* cursor: la mano dibujada; "32 2" es la punta del dedo, donde se hace clic.
+   "?v=2" obliga al navegador a cargar la imagen nueva y no la guardada */
+html, body, body * {
+  cursor: url('../img/cursor.png?v=2') 32 2, pointer;
+}
+
+body {
+  margin: 0;
+  height: 1000vh; /* espacio para las ocho fases del scroll; todo lo demas es fijo */
+  overflow-x: hidden;
+  background: #000;
+}
+
+/* mano: escondida a la izquierda, entra al hacer scroll y flota como el ojo */
+#mano {
+  z-index: 2;
+  position: fixed;
+  left: 0;
+  top: 50%;
+  width: min(45vw, calc(80vh * 1254 / 1586));
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  transform: translate(-100%, -50%) rotate(180deg);
+  visibility: hidden;
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+  animation: flotar 2.5s ease-in-out infinite alternate;
+}
+
+#mano.fuera {
+  transform: translate(0, -50%) rotate(180deg);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+/* segunda mano: igual que la primera pero por la derecha */
+#mano2 {
+  z-index: 2;
+  position: fixed;
+  right: 0;
+  top: 50%;
+  width: min(45vw, calc(70vh * 1281 / 1373));
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  transform: translate(100%, -50%) rotate(180deg);
+  visibility: hidden;
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+  animation: flotar 2.5s ease-in-out infinite alternate;
+}
+
+#mano2.fuera {
+  transform: translate(0, -50%) rotate(180deg);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+/* escena de las figuras: escondida abajo, sube en la segunda fase del scroll */
+#escena {
+  z-index: 1; /* detras de los pilares */
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  /* ocupa toda la pantalla, apoyada abajo y sin deformarse */
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+  user-select: none;
+  /* blanco y negro + perfil blanco para que la tinta no se pierda en el fondo */
+  filter: grayscale(1) brightness(1) contrast(1.6)
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+    drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+  transform: translate(-50%, 100%);
+  visibility: hidden;
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+}
+
+#escena.fuera {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+/* copia de la escena, detras de la original: mas grande y llenando la pantalla */
+#escena-fondo {
+  z-index: 1; /* misma capa, pero va antes en el HTML: queda detras */
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  object-position: bottom;
+  pointer-events: none;
+  user-select: none;
+  /* atenuada para que no se confunda con la de delante */
+  filter: grayscale(1) contrast(1.6) brightness(0.35);
+  transform-origin: bottom;
+  transform: scale(1.35);
+  /* no sube: aparece y desaparece fundiendose poco a poco */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s 1.2s;
+}
+
+#escena-fondo.fuera {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 2s ease 0.4s; /* empieza cuando la de delante ya va subiendo */
+}
+
+/* pilares: uno desde cada esquina, a lo largo de los margenes largos,
+   tocandose de dos en dos por la cabeza (el capitel) */
+.pilar {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+}
+
+/* pantalla apaisada: margenes de arriba y abajo */
+.pilar { width: 50vw; }
+.a { left: 0;  top: 0; }
+.b { right: 0; top: 0;    transform: scaleX(-1); }
+.c { left: 0;  bottom: 0; transform: scaleY(-1); }
+.d { right: 0; bottom: 0; transform: scale(-1, -1); }
+
+/* pantalla vertical (movil): margenes izquierdo y derecho */
+@media (orientation: portrait) {
+  .pilar { width: auto; height: 50vh; }
+  .a { left: 0;  top: 0;    right: auto; bottom: auto; transform: none; }
+  .b { right: 0; top: 0;    left: auto;  bottom: auto; transform: scaleX(-1); }
+  .c { left: 0;  bottom: 0; right: auto; top: auto;    transform: scaleY(-1); }
+  .d { right: 0; bottom: 0; left: auto;  top: auto;    transform: scale(-1, -1); }
+}
+
+#ojo {
+  z-index: 3; /* por delante de todo */
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 0.6s ease, top 0.6s ease, width 0.6s ease, transform 0.6s ease;
+  user-select: none;
+  touch-action: manipulation; /* en el movil, dos toques no hacen zoom */
+  /* flota suavemente; usa "translate" para no chocar con "transform" */
+  animation: flotar 2.5s ease-in-out infinite alternate;
+  /* proporcion de ojo.png: 1614 x 1064 */
+  width: min(90vw, calc(90vh * 1614 / 1064));
+  aspect-ratio: 1614 / 1064;
+  /* blanco y negro: quita el tono azulado, aclara el papel y oscurece la tinta */
+  filter: grayscale(1) brightness(1) contrast(1.6);
+}
+
+@keyframes flotar {
+  from { translate: 0 -10px; }
+  to   { translate: 0 10px; }
+}
+
+/* con las manos fuera: arriba en el centro, mas pequeno */
+#ojo.arriba {
+  left: 50%;
+  top: 20px;
+  transform: translate(-50%, 0);
+  width: max(31vw, 190px);
+}
+
+/* con la escena de las figuras: arriba a la izquierda */
+#ojo.izquierda {
+  left: 20px;
+  top: 20px;
+  transform: translate(0, 0);
+  width: max(19.5vw, 150px);
+}
+
+/* con los dos personajes: abajo en el centro */
+#ojo.abajo {
+  left: 50%;
+  top: calc(100% - 20px);
+  transform: translate(-50%, -100%);
+  width: max(17vw, 155px);
+}
+
+/* con las figuras de los tentaculos: en el centro, entre las dos */
+#ojo.centro {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(21vw, 160px);
+}
+
+/* tras dos toques: pequeno y arriba a la derecha */
+#ojo.esquina {
+  left: calc(100% - 20px);
+  top: 20px;
+  transform: translate(-100%, 0);
+  width: max(22vw, 160px);
+}
+
+#ojo img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#fondo {
+  width: 100%;
+  height: 100%;
+}
+
+/* interior de las lineas del dibujo: el iris no se sale de aqui */
+#interior {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    11.9% 49.6%, 13% 46.7%, 18.5% 41.4%, 23.4% 35.8%, 28.9% 30.7%,
+    34.7% 26.7%, 39.9% 24.4%, 45.9% 23.8%, 52.6% 24.6%, 59.3% 26.6%,
+    64.5% 29.8%, 69.5% 34.1%, 74.7% 39.1%, 79.2% 44.2%, 83.4% 48.2%,
+    82.2% 51.9%, 78.2% 57.7%, 73% 64.5%, 68.2% 70.2%, 63% 74.1%,
+    57% 76.5%, 51.1% 77.3%, 45.1% 76.2%, 39.2% 73.8%, 32.5% 68.8%,
+    25.8% 62.7%, 19.9% 56.6%, 14.5% 51.9%
+  );
+}
+
+#iris {
+  position: absolute;
+  left: 47.7%;
+  top: 50.5%;
+  width: 34%;
+  transform: translate(-50%, -50%);
+}
+
+/* parpado: aparece quieto sobre la mitad de arriba cuando el cursor toca el ojo */
+#parpado {
+  position: absolute;
+  inset: 0; /* parpado.png mide lo mismo que el ojo y ya viene colocado */
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* para que no tape el cursor y parpadee sin parar */
+  visibility: hidden;
+}
+
+#ojo.cerrado #parpado {
+  visibility: visible;
+}
+
+/* personajes: entran por los lados en la tercera fase y se tocan en el centro */
+#personaje1, #personaje2 {
+  z-index: 2;
+  position: fixed;
+  top: 50%;
+  /* alto limitado tambien por el ancho, para que quepan los dos (1074 x 1499) */
+  height: min(72vh, calc(49vw * 1499 / 1074));
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6)
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+    drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+  visibility: hidden;
+  transition: right 0.8s ease, left 0.8s ease, visibility 0s 0.8s;
+  /* flotan a la vez, asi las manos no se separan */
+  animation: flotar 2.5s ease-in-out infinite alternate;
+}
+
+/* escondidos fuera de la pantalla */
+#personaje1 { right: 100%; transform: translateY(-50%); }
+#personaje2 { left: 100%;  transform: translateY(-50%); }
+
+/* dentro: cada uno llega hasta el centro; el -0.8% / -0.4% quita el margen
+   transparente de cada imagen para que las manos se toquen */
+#personaje1.fuera { right: calc(50% - 0.8vmin); }
+#personaje2.fuera { left: calc(50% - 0.4vmin); }
+
+#personaje1.fuera, #personaje2.fuera {
+  visibility: visible;
+  transition: right 0.8s ease, left 0.8s ease;
+}
+
+/* escena del trono: el zoom lo pone js/ojo.js segun el scroll */
+#trono {
+  z-index: 1; /* detras de los pilares */
+  position: fixed;
+  left: 50%;
+  top: calc(62% + 1.6vw); /* subir el 62% la baja mas */
+  /* alto = hueco entre el capitel de arriba (11.4vw) y el pilar de abajo (8.2vw) */
+  width: min(80vw, calc((100vh - 19.6vw) * 3740 / 2043));
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, translate 1s ease, visibility 0s 1s;
+}
+
+#trono.fuera {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease 0.3s, translate 1s ease;
+}
+
+/* en vertical los pilares van a los lados: el trono queda centrado */
+@media (orientation: portrait) {
+  #trono { top: 62%; width: 80vw; }
+}
+
+/* ultima fase: el trono se hunde por abajo */
+#trono.fuera.hundido {
+  translate: 0 100vh;
+  visibility: hidden;
+  transition: translate 1s ease, visibility 0s 1s;
+}
+
+/* figuras con tentaculos: entran por los lados y flotan, como las manos */
+#tent1, #tent2 {
+  z-index: 1; /* detras de los pilares */
+  position: fixed;
+  top: 50%;
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  visibility: hidden;
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+  animation: flotar 2.5s ease-in-out infinite alternate;
+}
+
+#tent1 {
+  left: 0;
+  width: min(45vw, calc(85vh * 1266 / 1542));
+  transform: translate(-100%, -50%);
+}
+
+#tent2 {
+  right: 0;
+  width: min(45vw, calc(85vh * 1400 / 1562));
+  transform: translate(100%, -50%);
+}
+
+#tent1.fuera, #tent2.fuera {
+  transform: translate(0, -50%);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+/* ojo grande y figura: grandes, centrados y por delante de los pilares */
+#ojazo, #figura {
+  z-index: 3; /* por delante de las columnas, la cuerda y los angeles */
+  position: fixed;
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  visibility: hidden;
+  animation: flotar 2.5s ease-in-out infinite alternate;
+  /* las dos forman un solo dibujo, centrado un 3% por debajo del medio */
+  --u: calc(min(86vh, 125vw) / 2152); /* un pixel del dibujo completo, de 1566 x 2152 */
+}
+
+/* el ojo grande entra desde la izquierda, como las manos, y se para en el centro */
+#ojazo {
+  height: calc(1299 * var(--u));
+  left: calc(50% - 783 * var(--u));
+  top: calc(53% - 223.5 * var(--u));
+  transform: translateX(calc(-50vw - 100%));
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+}
+
+#ojazo.fuera {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+/* la figura espera a que el ojo se detenga y baja a encajarse encima, fundiendose */
+#figura {
+  width: calc(1084 * var(--u));
+  left: calc(50% - 532 * var(--u));
+  top: calc(53% - 1076 * var(--u));
+  transform: translateY(-18%);
+  opacity: 0;
+  transition: transform 0.5s ease, opacity 0.5s ease, visibility 0s 0.5s;
+}
+
+#figura.fuera {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  /* el retraso de 0.9s es lo que tarda en pararse el ojo grande */
+  transition: transform 1.8s ease 0.9s, opacity 1.8s ease 0.9s, visibility 0s 0.9s;
+}
+
+/* texto de bienvenida, en letra gotica (licencia libre, en fonts/OFL.txt) */
+@font-face {
+  font-family: 'Gotica';
+  src: url('../fonts/UnifrakturMaguntia.ttf') format('truetype');
+}
+
+#aviso {
+  position: fixed;
+  z-index: 4; /* por delante del ojo y los pilares */
+  left: 50%;
+  bottom: 3vh;
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: 92vw;
+  padding: 0.1em 0.8em 0.2em;
+  text-align: center;
+  font: clamp(26px, 4.5vw, 58px)/1.2 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+#aviso.oculto { opacity: 0; visibility: hidden; }
+
+/* tras los dos toques: el lema, grande y en el centro */
+#lema {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: max-content;
+  max-width: 94vw;
+  text-align: center;
+  font: clamp(30px, 6vw, 88px)/1.25 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+/* espera a que el ojo llegue a la esquina y aparece despacio */
+#lema.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s ease 0.6s, visibility 0s 0.6s;
+}
+
+/* grano sobre toda la pantalla; opacity = cuanto se nota */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10; /* por encima de todo */
+  background: url('../img/grano.png');
+  opacity: 0.16;
+  pointer-events: none; /* deja pasar el raton y los toques */
+}
+
+/* fase 1: la pregunta, en el hueco entre las dos manos */
+#avaricia {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 60%; /* por debajo del ojo */
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: 34vw;
+  min-width: 220px;
+  text-align: center;
+  font: clamp(20px, 2.6vw, 40px)/1.25 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 12px #000;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+/* aparece cuando las manos ya casi han llegado */
+#avaricia.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease 0.6s, visibility 0s 0.6s;
+}
+
+/* fase 2: la pregunta sobre la escena, en un recuadro para que se lea */
+#peso {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: 3vh;
+  transform: translateX(-50%);
+  margin: 0;
+  width: 38vw;
+  min-width: 220px;
+  padding: 0.3em 0.6em 0.4em;
+  text-align: center;
+  font: clamp(20px, 2.6vw, 40px)/1.25 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+/* aparece cuando la escena ya casi ha subido */
+#peso.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease 0.6s, visibility 0s 0.6s;
+}
+
+/* fase 3: la frase partida, en los huecos de los lados de los personajes */
+.mitades {
+  position: fixed;
+  z-index: 4;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: 20vw;
+  text-align: center;
+  font: clamp(24px, 4.6vw, 76px)/1.2 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 12px #000;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+#mitad { left: 2vw; }
+#basta { right: 2vw; }
+
+/* aparecen cuando los personajes ya casi se tocan */
+.mitades.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease 0.6s, visibility 0s 0.6s;
+}
+
+/* fase 4: la frase, grande y detras del trono (y de los pilares) */
+#guerra {
+  position: fixed;
+  z-index: 1; /* como el trono, pero antes en el HTML: queda detras */
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: max-content;
+  max-width: 96vw;
+  text-align: center;
+  font: clamp(34px, 7.5vw, 130px)/1.15 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+#guerra.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* cada palabra aparece cuando el trono se ha alejado lo suficiente (js/ojo.js) */
+#guerra span {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#guerra span.revelada {
+  opacity: 1;
+}
+
+/* fase 5: las frases rodean el ojo (que mide max(24vw, 180px) y esta en el centro) */
+#secreto {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(max(24vw, 180px) * 1.5); /* 600 del viewBox = 1.5 veces el ojo */
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  animation: flotar 2.5s ease-in-out infinite alternate; /* flota con el ojo */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+#secreto text {
+  font: 48px 'Gotica', 'Old English Text MT', serif;
+  text-anchor: middle;
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke; /* el borde negro queda por debajo de la letra */
+}
+
+#secreto.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.4s ease 0.8s, visibility 0s 0.8s;
+}
+
+/* fase 6: la pregunta partida, a los lados del ojo grande */
+.reyes {
+  position: fixed;
+  z-index: 4;
+  top: 52%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: 24vw;
+  text-align: center;
+  font: clamp(22px, 3.6vw, 60px)/1.25 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  text-shadow: 0 0 6px #000, 0 0 12px #000;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+#poder { left: 4vw; }
+#rey { right: 4vw; }
+
+/* primero la izquierda, cuando entra el ojo; la derecha remata al encajar la figura */
+.reyes.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease 0.9s, visibility 0s 0.9s;
+}
+
+#rey.visible { transition: opacity 1.2s ease 2.2s, visibility 0s 2.2s; }
+
+/* fase 7: los dos glotones. Juntos miden 2242 x 1339; --u es un pixel de ese conjunto */
+#gloton1, #gloton2 {
+  position: fixed;
+  z-index: 1; /* detras de los pilares */
+  pointer-events: none;
+  user-select: none;
+  filter: grayscale(1) brightness(1) contrast(1.6);
+  visibility: hidden;
+  animation: flotar 2.5s ease-in-out infinite alternate;
+  transition: transform 0.8s ease, visibility 0s 0.8s;
+  --u: calc(min(68vh, 57vw) / 1339); /* 68vh: cabe entre los pilares */
+}
+
+/* se juntan en el centro de la pantalla, por el borde de las mesas */
+#gloton1 {
+  width: calc(1118 * var(--u));
+  height: calc(1249 * var(--u));
+  left: calc(50% - 1110 * var(--u));
+  top: calc(62% - 579.5 * var(--u)); /* 12% mas abajo */
+  transform: translateX(calc(-50vw - 100%));
+}
+
+#gloton2 {
+  width: calc(1140 * var(--u));
+  height: calc(1338.5 * var(--u));
+  left: calc(50% - 7.6 * var(--u));
+  top: calc(62% - 669.5 * var(--u)); /* 12% mas abajo */
+  transform: translateX(calc(50vw + 100%));
+}
+
+#gloton1.fuera, #gloton2.fuera {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.8s ease;
+}
+
+
+
+.cuerpo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* fase 8: el ojo en primer plano, en el centro */
+#ojo.final {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(56vw, 95vh);
+}
+
+/* la pregunta lo rodea: 600 del viewBox = 1.5 veces el ancho del ojo */
+#pecado {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(min(56vw, 95vh) * 1.5);
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  animation: flotar 2.5s ease-in-out infinite alternate; /* flota con el ojo */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+#pecado text {
+  font: 46px 'Gotica', 'Old English Text MT', serif;
+  text-anchor: middle;
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 9px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* aparece cuando el ojo ya ha llegado al centro */
+#pecado.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s ease 0.8s, visibility 0s 0.8s;
+}
+
+/* fase 8: un boton a cada lado del ojo */
+.boton {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  padding: 0.15em 0.7em 0.3em;
+  font: clamp(24px, 4vw, 64px)/1.2 'Gotica', 'Old English Text MT', serif;
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+  text-decoration: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s, background 0.2s, color 0.2s;
+}
+
+/* pegados al hueco de cada lado: el ojo mide min(56vw, 95vh) */
+#boton-si   { right: calc(50% + min(56vw, 95vh) / 2 + 2vw); transform: translateY(-50%); }
+#boton-vale { left: calc(50% + min(56vw, 95vh) / 2 + 2vw);  transform: translateY(-50%); }
+
+.boton.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease 0.8s, visibility 0s 0.8s, background 0.2s, color 0.2s;
+}
+
+/* al pasar por encima se invierten los colores */
+.boton.visible:hover,
+.boton.visible:focus-visible {
+  color: #000;
+  background: #fff;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* las dos cajas iguales, con la palabra centrada. La letra gotica queda algo
+   alta dentro de su linea: el padding de arriba lo compensa */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 3em;
+  height: 1.7em;
+  padding: 0.16em 0 0;
+  line-height: 1;
+}
+
+/* pelicula desgastada. Rayas y polvo (js/pelicula.js) */
+#pelicula {
+  position: fixed;
+  inset: 0;
+  z-index: 9; /* debajo del grano, encima de todo lo demas */
+  pointer-events: none;
+}
+
+/* bordes oscurecidos, como una proyeccion */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
+}
+
+/* el grano ahora vibra; es algo mas grande que la pantalla para poder moverlo */
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    inset: -150px;
+    animation: vibrar 0.5s steps(1) infinite;
+  }
+}
+
+@keyframes vibrar {
+  0%   { transform: translate(0, 0); }
+  17%  { transform: translate(-71px, 43px); }
+  33%  { transform: translate(52px, -89px); }
+  50%  { transform: translate(-113px, -31px); }
+  67%  { transform: translate(97px, 77px); }
+  83%  { transform: translate(-29px, 119px); }
+}
+
+/* boton de la musica: la oreja, abajo a la derecha */
+#boton-sonido,
+#boton-inicio {
+  position: fixed;
+  bottom: 2vh;
+  z-index: 5;
+  width: clamp(60px, 7.5vw, 115px);
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 0.2s ease, opacity 0.4s ease, visibility 0s;
+}
+
+#boton-sonido {
+  right: 1.5vw;
+  opacity: 0.75; /* callada: algo apagada */
+}
+
+#boton-sonido.sonando {
+  opacity: 1;
+}
+
+/* boton de volver al inicio: la carta con la casa, solo en la pantalla final */
+#boton-inicio {
+  left: 1.5vw;
+  opacity: 0;
+  visibility: hidden;
+}
+
+#boton-inicio.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+#boton-sonido img,
+#boton-inicio img {
+  display: block;
+  width: 100%;
+  /* contorno negro para que no se pierdan sobre los pilares */
+  filter: grayscale(1) brightness(1.3) contrast(1.6)
+    drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000)
+    drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000)
+    drop-shadow(0 0 8px #000);
+  -webkit-user-drag: none;
+}
+
+#boton-sonido:hover,
+#boton-inicio.visible:hover {
+  transform: scale(1.12);
+}
+
+/* el fundido a negro al volver al inicio */
+#telon {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+#telon.cerrado {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* al cargar, la web sale de un fundido en negro (el grano se ve por encima).
+   Para cambiar la duracion: el "3s" de animation */
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  pointer-events: none;
+  animation: fundido 3s ease-in-out forwards;
+}
+
+@keyframes fundido {
+  0%, 15% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* ---------- la radio de entrada ---------- */
+html.sin-bajar {
+  overflow: hidden;
+}
+
+#puerta {
+  position: fixed;
+  inset: 0;
+  z-index: 6; /* tapa toda la web; el grano y el desgaste van por encima */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  transition: opacity 1.8s ease;
+}
+
+#puerta.abierta {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boton-sonido {
+  z-index: 7; /* tambien se ve sobre la radio */
+}
+
+/* medidas en % del recorte de la radio (1605 x 1410) */
+#radio {
+  position: relative;
+  width: min(94vw, calc(94vh * 1605 / 1410));
+  aspect-ratio: 1605 / 1410;
+  user-select: none;
+}
+
+#radio img {
+  display: block;
+  width: 100%;
+  -webkit-user-drag: none;
+}
+
+#radio .mueble {
+  filter: grayscale(1) brightness(var(--mueble)) contrast(1.6)
+    drop-shadow(0 0 var(--halo) rgba(255, 255, 255, 0.75));
+  transition: filter 0.8s ease;
+}
+
+/* la esfera, en el circulo grande */
+#esfera {
+  position: absolute;
+  left: 49.47%;
+  top: 55.32%;
+  width: 19.2%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: 0 0 var(--halo) var(--brillo) rgba(255, 255, 255, 0.85);
+  transition: box-shadow 0.8s ease;
+}
+
+#esfera .disco {
+  height: 100%;
+  filter: grayscale(1) brightness(var(--esfera)) contrast(1.5);
+  transition: filter 0.8s ease;
+}
+
+/* la aguja gira sobre su punto, que cae en el centro de la esfera */
+#radio #aguja {
+  position: absolute;
+  left: 44.22%;
+  top: 9.55%;
+  width: 11.56%;
+  transform-origin: 50% 89.74%;
+  transform: rotate(var(--aguja));
+  transition: transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* la luz sube segun los interruptores que esten bien */
+#puerta[data-luz='0'] { --esfera: 0.28; --mueble: 0.55; --halo: 0px;  --brillo: 0px;  --aguja: -90deg; }
+#puerta[data-luz='1'] { --esfera: 0.55; --mueble: 0.7;  --halo: 12px; --brillo: 2px;  --aguja: -30deg; }
+#puerta[data-luz='2'] { --esfera: 0.85; --mueble: 0.85; --halo: 30px; --brillo: 8px;  --aguja: 30deg; }
+#puerta[data-luz='3'] { --esfera: 1.25; --mueble: 1.05; --halo: 70px; --brillo: 22px; --aguja: 90deg; }
+
+/* los tres interruptores, sobre los botones dibujados */
+.interruptor {
+  position: absolute;
+  width: 10.8%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+
+.interruptor.uno { left: 37.2%; top: 71.28%; }
+.interruptor.dos { left: 49.53%; top: 71.28%; }
+.interruptor.tres { left: 61.5%; top: 71.7%; }
+
+.interruptor img {
+  filter: grayscale(1) brightness(1.05) contrast(1.6)
+    drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff)
+    drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+  transition: transform 0.25s ease;
+}
+
+.interruptor:focus-visible {
+  outline: 2px dashed #000;
+}
+
+/* mientras sale "Dale dos toques al ojo" el scroll no funciona */
+html.sin-toques {
+  overflow: hidden;
+  touch-action: none; /* tampoco arrastrando con el dedo */
+}
+
+/* la cuerda: arriba y abajo del todo, por encima de los personajes.
+   --cuerda es su grosor */
+:root {
+  --cuerda: clamp(28px, 3.4vw, 64px);
+}
+
+.cuerda {
+  position: fixed;
+  z-index: 2; /* por encima de los personajes; el ojo y los textos, por delante */
+  left: 0;
+  width: 100%;
+  height: var(--cuerda);
+  background: url('../img/cuerda-h.png') repeat-x center / auto 100%;
+  filter: grayscale(1) brightness(1.2) contrast(1.6);
+  pointer-events: none;
+}
+
+.arriba-c { top: 0; }
+.abajo-c { bottom: 0; transform: scaleY(-1); }
+
+/* las columnas, pegadas a los margenes (la cuerda pasa por encima de su canto):
+   cuanto menor es el numero, mas hacia fuera */
+@media (orientation: landscape) {
+  .a, .b { top: calc(var(--cuerda) * -0.1); }
+  .c, .d { bottom: calc(var(--cuerda) * -0.1); }
+}
+
+/* en el movil las columnas van de pie, y la cuerda tambien, a los lados */
+@media (orientation: portrait) {
+  .cuerda {
+    top: 0;
+    bottom: auto;
+    width: var(--cuerda);
+    height: 100%;
+    transform: none;
+    background: url('../img/cuerda-v.png') repeat-y center / 100% auto;
+  }
+
+  .arriba-c { left: 0; }
+  .abajo-c { left: auto; right: 0; transform: scaleX(-1); }
+  .a, .c { left: calc(var(--cuerda) * -0.1); }
+  .b, .d { right: calc(var(--cuerda) * -0.1); }
+}
+
+/* los angeles: tapan la union de las columnas. Para el tamano: height */
+.angel {
+  position: fixed;
+  z-index: 2; /* delante de columnas y cuerda (van antes en el HTML), debajo del ojo */
+  left: 50%;
+  height: 27vh;
+  transform: translateX(-50%);
+  /* contorno negro para que no se confundan con las cabezas de las columnas */
+  filter: grayscale(1) brightness(1.2) contrast(2.4)
+    drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000)
+    drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000)
+    drop-shadow(0 0 10px #000);
+  pointer-events: none;
+  user-select: none;
+}
+
+#angel1 { bottom: 0; }
+#angel2 { top: 0; }
+
+/* en el movil las uniones estan a los lados, a media altura */
+@media (orientation: portrait) {
+  .angel {
+    height: auto;
+    width: 22vw;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  #angel1 { left: auto; right: 0; top: 50%; bottom: auto; }
+  #angel2 { left: 0; right: auto; top: 50%; bottom: auto; }
+}
+
+/* pantalla final: el decorado pasa a segundo plano, oscuro y desenfocado.
+   Cada filtro repite el de siempre y le anade el final, para que el cambio sea suave */
+.pilar, .cuerda, .angel {
+  transition: filter 1.2s ease;
+}
+
+html.en-final .pilar {
+  filter: grayscale(1) brightness(1) contrast(1.6) brightness(0.3) blur(4px);
+}
+
+html.en-final .cuerda {
+  filter: grayscale(1) brightness(1.2) contrast(1.6) brightness(0.3) blur(4px);
+}
+
+html.en-final .angel {
+  filter: grayscale(1) brightness(1.2) contrast(2.4)
+    drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000)
+    drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000)
+    drop-shadow(0 0 10px #000) brightness(0.3) blur(4px);
+}
+
+/* fase 7: "Cuando la tortura paso a ser" entre los dos glotones,
+   y detras de ellos, en grande, "un placer" */
+#tortura, #placer {
+  position: fixed;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: 'Gotica', 'Old English Text MT', serif;
+  font-weight: normal;
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+#tortura {
+  z-index: 4;
+  top: 51%;
+  text-shadow: 0 0 6px #000, 0 0 12px #000;
+  width: min(24vw, 520px);
+  min-width: 190px;
+  font-size: clamp(22px, 2.7vw, 50px);
+  line-height: 1.15;
+}
+
+#placer {
+  z-index: 1; /* detras de los glotones (van despues en el HTML) y de las columnas */
+  top: 59%;
+  font-size: 26vw; /* de lado a lado, como un letrero detras de la escena */
+  color: #6e6e6e; /* apagado: es el fondo */
+  text-shadow: none;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* primero la frase y, un momento despues, la palabra grande */
+#tortura.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease 0.7s, visibility 0s 0.7s;
+}
+
+#placer.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s ease 1.8s, visibility 0s 1.8s;
+}
+
+/* movil (pantalla vertical), parte de las manos: una arriba, otra abajo
+   y la pregunta en medio */
+@media (orientation: portrait) {
+  #mano {
+    top: 29%;
+    width: min(60vw, 29vh);
+  }
+
+  #mano2 {
+    top: 77%;
+    width: min(64vw, 32vh);
+  }
+
+  #avaricia {
+    top: 50%;
+    width: 56vw;
+    min-width: 0;
+    font-size: clamp(18px, 5vw, 40px); /* entre los dos angeles */
+  }
+}
+
+/* ===== movil (pantalla vertical): resto de escenas ===== */
+@media (orientation: portrait) {
+  /* escaleras: la pregunta en el centro, sin recuadro */
+  #peso {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: 58vw;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: clamp(22px, 6vw, 48px);
+    text-shadow: 0 0 4px #000, 0 0 8px #000, 0 0 14px #000, 0 0 22px #000;
+  }
+
+  /* personajes: media frase arriba y media abajo, en el hueco que dejan */
+  .mitades {
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    font-size: clamp(24px, 6.4vw, 56px);
+  }
+
+  #mitad { left: 50%; top: 22%; }
+  #basta { right: auto; top: 75%; }
+
+  /* trono: grande, por delante de las columnas, y la frase en columna encima */
+  #trono {
+    z-index: 2;
+    top: 80%;
+    width: 135vw;
+  }
+
+  #guerra {
+    z-index: 4;
+    top: 39%;
+    display: flex;
+    flex-direction: column;
+    font-size: min(13vw, 8vh);
+    line-height: 1.2;
+    text-shadow: 0 0 6px #000, 0 0 12px #000;
+  }
+
+  /* tentaculos: como las manos, una arriba y otra abajo */
+  #tent1, #tent2 {
+    z-index: 2;
+    width: min(56vw, 27vh);
+  }
+
+  #tent1 { top: 25%; }
+  #tent2 { top: 77%; }
+
+  /* rey de los ciegos: las dos frases arriba y el ojo que mira, abajo */
+  .reyes {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60vw;
+    font-size: clamp(20px, 5.2vw, 44px);
+    line-height: 1.15;
+  }
+
+  #poder { left: 50%; top: 2.5%; }
+  #rey { right: auto; top: 11%; }
+
+  html.en-rey #ojo {
+    z-index: 4; /* por delante del ojo grande y la figura */
+    left: 50%;
+    top: calc(100% - 20px);
+    transform: translate(-50%, -100%);
+    width: 36vw;
+  }
+
+  /* glotones: solo uno, abajo, y la frase entera en el medio, toda del mismo tamano */
+  #gloton1 { display: none; }
+
+  #gloton2 {
+    z-index: 2;
+    --ancho: min(106vw, 56vh); /* plano cercano */
+    width: var(--ancho);
+    height: calc(var(--ancho) * 1338.5 / 1140);
+    left: calc(50% - var(--ancho) * 0.67); /* centrado en el, no en la mesa */
+    top: calc(100% - var(--ancho) * 1338.5 / 1140);
+  }
+
+  #tortura, #placer {
+    z-index: 4;
+    width: 60vw;
+    min-width: 0;
+    font-size: clamp(24px, 6.6vw, 56px);
+    line-height: 1.15;
+    color: #fff;
+    white-space: normal;
+    text-shadow: 0 0 6px #000, 0 0 12px #000;
+  }
+
+  #tortura { top: 24%; }
+  #placer { top: 32%; }
+
+  /* sin las copias fantasma detras del gloton */
+  .eco-gloton1, .eco-gloton2 { display: none; }
+}
