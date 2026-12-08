@@ -2,7 +2,8 @@
 // que repiten sus movimientos un poco mas tarde
 
 // para cambiar el efecto: retraso en milisegundos y opacidad de cada copia
-const ECOS = [
+const LIGERO = window.matchMedia('(pointer: coarse), (orientation: portrait)').matches; // movil: sin letargo, que lo frena
+const ECOS = LIGERO ? [] : [
   { retraso: 150, opacidad: 0.10 }, // la mas lejana va primero: queda al fondo
   { retraso: 100, opacidad: 0.18 },
   { retraso: 50,  opacidad: 0.30 },
@@ -82,4 +83,4 @@ function arrastrar(ahora) {
   });
   requestAnimationFrame(arrastrar);
 }
-requestAnimationFrame(arrastrar);
+if (!LIGERO) requestAnimationFrame(arrastrar);

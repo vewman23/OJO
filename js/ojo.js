@@ -111,12 +111,16 @@ document.documentElement.addEventListener('pointerleave', () => {
   destinoX = destinoY = 0;
 });
 
+let pintado = '';
 function animar() {
   x += (destinoX - x) * 0.15;
   // con el parpado puesto, el iris no sube ni baja: se ve justo la mitad
   const metaY = ojo.classList.contains('cerrado') ? 0 : destinoY;
   y += (metaY - y) * 0.15;
 
+  const estado = x.toFixed(3) + y.toFixed(3);
+  if (estado === pintado) { requestAnimationFrame(animar); return; }
+  pintado = estado;
   iris.style.left = (47.7 + x * 18) + '%';
   iris.style.top = (50.5 + y * 12) + '%';
   // se estrecha un poco al mirar de lado, como una esfera
@@ -148,9 +152,10 @@ function alejar() {
   const k = (escala - 1) / (ZOOM - 1);
   const x = 50 + (SILLA.x * 100 - 50) * k;
   const y = 50 + (SILLA.y * 100 - 50) * k;
-  trono.style.transform = vertical.matches
+  const postura = vertical.matches
     ? 'translate(-52%, -50%)' // en el movil no se encoge
     : `scale(${escala}) translate(${-x}%, ${-y}%)`;
+  if (trono.style.transform !== postura) trono.style.transform = postura;
   // la frase de detras sale palabra a palabra mientras se aleja
   palabras.forEach((p, i) => p.classList.toggle('revelada', avance > CUANDO[i]));
   requestAnimationFrame(alejar);

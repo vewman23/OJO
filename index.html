@@ -4,38 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ojo</title>
-    <link rel="stylesheet" href="css/estilos.css?v=3" />
+    <link rel="stylesheet" href="css/estilos.css?v=4" />
   </head>
   <body>
 
     <!-- van antes que el ojo para quedar detras -->
     <picture>
-      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <source media="(orientation: portrait)" srcset="img/m/pilar-v.webp" />
+      <source media="(pointer: coarse)" srcset="img/m/pilar-h.webp" />
       <img class="pilar a" src="img/pilar-h.png?v=2" alt="" />
     </picture>
     <picture>
-      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <source media="(orientation: portrait)" srcset="img/m/pilar-v.webp" />
+      <source media="(pointer: coarse)" srcset="img/m/pilar-h.webp" />
       <img class="pilar b" src="img/pilar-h.png?v=2" alt="" />
     </picture>
     <picture>
-      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <source media="(orientation: portrait)" srcset="img/m/pilar-v.webp" />
+      <source media="(pointer: coarse)" srcset="img/m/pilar-h.webp" />
       <img class="pilar c" src="img/pilar-h.png?v=2" alt="" />
     </picture>
     <picture>
-      <source media="(orientation: portrait)" srcset="img/pilar-v.png?v=2" />
+      <source media="(orientation: portrait)" srcset="img/m/pilar-v.webp" />
+      <source media="(pointer: coarse)" srcset="img/m/pilar-h.webp" />
       <img class="pilar d" src="img/pilar-h.png?v=2" alt="" />
     </picture>
 
     <div id="ojo">
-      <img
+      <picture>
+        <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/ojo.webp" />
+        <img
         id="fondo"
         src="img/ojo.png?v=2"
         alt="Dibujo a tinta de un ojo"
       />
+      </picture>
       <div id="interior">
-        <img id="iris" src="img/iris.png?v=2" alt="" />
+        <picture>
+          <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/iris.webp" />
+          <img id="iris" src="img/iris.png?v=2" alt="" />
+        </picture>
       </div>
-      <img id="parpado" src="img/parpado.png?v=2" alt="" />
+      <picture>
+        <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/parpado.webp" />
+        <img id="parpado" src="img/parpado.png?v=2" alt="" />
+      </picture>
     </div>
 
     <!-- fase 1: pregunta entre las dos manos -->
@@ -46,43 +59,61 @@
       ¿En qué situaciones te muestras más avaricioso?
     </p>
 
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/mano.webp" />
+      <img
       id="mano"
       src="img/mano.png"
       alt="Dibujo de una mano llena de monedas"
     />
+    </picture>
 
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/mano2.webp" />
+      <img
       id="mano2"
       src="img/mano2.png"
       alt="Dibujo de otra mano llena de monedas"
     />
+    </picture>
 
     <!-- fase 2: pregunta sobre la escena de las escaleras -->
     <p id="peso">¿Cuánto te puede llegar a pesar hacer una tarea cotidiana?</p>
 
-    <img id="escena-fondo" src="img/escena.png" alt="" />
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/escena-fondo.webp" />
+      <img id="escena-fondo" src="img/escena.png" alt="" />
+    </picture>
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/escena.webp" />
+      <img
       id="escena"
       src="img/escena.png"
       alt="Dibujo de tres figuras cargando monedas por unas escaleras"
     />
+    </picture>
 
     <!-- fase 3: los dos personajes, uno por cada lado -->
     <!-- fase 3: la frase partida, una mitad en cada hueco -->
     <p id="mitad" class="mitades">Solo la mitad</p>
     <p id="basta" class="mitades">no basta</p>
 
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/personaje1.webp" />
+      <img
       id="personaje1"
       src="img/personaje1.png"
       alt="Dibujo de una figura con cabeza de ojo mirando a la derecha"
     />
-    <img
+    </picture>
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/personaje2.webp" />
+      <img
       id="personaje2"
       src="img/personaje2.png"
       alt="Dibujo de una figura con cabeza de ojo mirando a la izquierda"
     />
+    </picture>
 
     <!-- fase 4: empieza ampliada en la figura de la silla y se aleja al hacer scroll -->
     <!-- va antes que el trono para quedar detras de el -->
@@ -92,11 +123,14 @@
       <span>nunca</span>
       <span>cambia</span>
     </p>
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/trono.webp" />
+      <img
       id="trono"
       src="img/trono.png"
       alt="Dibujo de una calavera sentada en un trono sobre un monton de cuerpos y armas"
     />
+    </picture>
 
     <!-- fase 5: las dos figuras con tentaculos; alto = el de la imagen + 2 margenes de 90 -->
     <!-- fase 5: dos frases curvas que rodean el ojo, arriba y abajo -->
@@ -140,16 +174,22 @@
     <p id="poder" class="reyes">¿Cuántas ganas de poder tienes como para ser</p>
     <p id="rey" class="reyes">el rey de los ciegos?</p>
 
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/ojazo.webp" />
+      <img
       id="ojazo"
       src="img/ojazo.png"
       alt="Dibujo de un gran ojo al que se agarran unas figuras"
     />
-    <img
+    </picture>
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/figura.webp" />
+      <img
       id="figura"
       src="img/figura.png"
       alt="Dibujo de una figura que hace equilibrio sobre una mano"
     />
+    </picture>
 
     <!-- texto de bienvenida: solo al principio -->
     <p id="aviso">Dale dos toques al ojo</p>
@@ -165,15 +205,19 @@
     <p id="tortura">Cuando la tortura pasó a ser</p>
     <h1 id="placer">un placer</h1>
     <div id="gloton1">
-      <img
+      <picture>
+        <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/gloton1.webp" />
+        <img
         class="cuerpo"
         src="img/gloton1.png"
         alt="Dibujo de un hombre atado a una silla con la boca abierta ante una brocheta de comida"
       />
+      </picture>
     </div>
     <div id="gloton2">
       <picture>
-        <source media="(orientation: portrait)" srcset="img/gloton2-movil.png" />
+        <source media="(orientation: portrait)" srcset="img/m/gloton2-movil.webp" />
+        <source media="(pointer: coarse)" srcset="img/m/gloton2.webp" />
       <img
         class="cuerpo"
         src="img/gloton2.png"
@@ -236,25 +280,37 @@
     <div class="cuerda abajo-c"></div>
 
     <!-- los angeles, sobre la union de las columnas y por delante de la cuerda -->
-    <img
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/angel1.webp" />
+      <img
       id="angel1"
       class="angel"
       src="img/angel1.png"
       alt="Dibujo de un angel que toca una trompeta"
     />
-    <img
+    </picture>
+    <picture>
+      <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/angel2.webp" />
+      <img
       id="angel2"
       class="angel"
       src="img/angel2.png"
       alt="Dibujo de un angel que cae con una trompeta en la mano"
     />
+    </picture>
 
     <!-- la entrada: la radio. Tapa la web hasta acertar la combinacion -->
     <div id="puerta">
       <div id="radio">
-        <img class="mueble" src="img/radio.png" alt="Dibujo de una radio antigua" />
+        <picture>
+          <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/radio.webp" />
+          <img class="mueble" src="img/radio.png" alt="Dibujo de una radio antigua" />
+        </picture>
         <div id="esfera">
-          <img class="disco" src="img/esfera.png" alt="" />
+          <picture>
+            <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/esfera.webp" />
+            <img class="disco" src="img/esfera.png" alt="" />
+          </picture>
           <img id="aguja" src="img/aguja.png" alt="" />
         </div>
         <button type="button" class="interruptor uno">
@@ -272,20 +328,26 @@
     <!-- musica de fondo y boton para apagarla -->
     <audio id="musica" src="audio/musica.m4a" loop preload="auto"></audio>
     <button id="boton-sonido" type="button" aria-label="Poner la música">
-      <img src="img/oreja.png" alt="" />
+      <picture>
+        <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/oreja.webp" />
+        <img src="img/oreja.png" alt="" />
+      </picture>
     </button>
 
     <!-- solo en la pantalla final: volver al principio -->
     <button id="boton-inicio" type="button" aria-label="Volver al inicio">
-      <img src="img/casa.png" alt="" />
+      <picture>
+        <source media="(pointer: coarse), (orientation: portrait)" srcset="img/m/casa.webp" />
+        <img src="img/casa.png" alt="" />
+      </picture>
     </button>
     <div id="telon"></div>
 
-    <script src="js/radio.js?v=3"></script>
-    <script src="js/musica.js?v=3"></script>
-    <script src="js/ojo.js?v=3"></script>
-    <script src="js/tentaculos.js?v=3"></script>
-    <script src="js/letargo.js?v=3"></script>
-    <script src="js/pelicula.js?v=3"></script>
+    <script src="js/radio.js?v=4"></script>
+    <script src="js/musica.js?v=4"></script>
+    <script src="js/ojo.js?v=4"></script>
+    <script src="js/tentaculos.js?v=4"></script>
+    <script src="js/letargo.js?v=4"></script>
+    <script src="js/pelicula.js?v=4"></script>
   </body>
 </html>

@@ -1308,3 +1308,34 @@ html.en-final .angel {
     font-size: clamp(18px, 5vw, 56px);
   }
 }
+
+/* las <picture> no pintan nada: solo eligen la copia de cada dibujo */
+picture { display: contents; }
+
+/* ===== movil: version ligera =====
+   las copias de img/m ya traen el blanco y negro y los contornos, asi que el
+   telefono no tiene que calcular filtros. Si cambia un dibujo, hay que rehacer su copia */
+@media (pointer: coarse), (orientation: portrait) {
+  #mano, #mano2, #escena, #escena-fondo, .pilar, #ojo, #personaje1, #personaje2,
+  #trono, #tent1, #tent2, #ojazo, #figura, #gloton1, #gloton2,
+  #boton-sonido img, #boton-inicio img, .cuerda, .angel {
+    filter: none;
+  }
+
+  /* solo sigue flotando el ojo */
+  #mano, #mano2, #personaje1, #personaje2, #tent1, #tent2,
+  #ojazo, #figura, #gloton1, #gloton2, #secreto, #pecado {
+    animation: none;
+  }
+
+  /* pantalla final: el decorado se apaga, sin desenfoque */
+  .pilar, .cuerda, .angel { transition: opacity 1.2s ease; }
+  html.en-final .pilar, html.en-final .cuerda, html.en-final .angel {
+    filter: none;
+    opacity: 0.3;
+  }
+}
+
+@media (orientation: portrait) {
+  .cuerda { background-image: url('../img/m/cuerda-v.webp'); }
+}

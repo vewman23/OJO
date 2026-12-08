@@ -1,6 +1,7 @@
 // pelicula desgastada: rayas verticales, motas de polvo y un leve parpadeo de luz.
 // Los valores de FUERZA suben o bajan todo el efecto (1 = como esta)
 (() => {
+  if (window.matchMedia('(pointer: coarse), (orientation: portrait)').matches) return; // en el movil va sin ella
   const FUERZA = 1;
   const FOTOGRAMAS = 12; // por segundo: a saltos, como un proyector antiguo
 

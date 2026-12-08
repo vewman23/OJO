@@ -6,21 +6,26 @@ const VELOCIDAD = 2.2;   // mas alto, ondula mas rapido
 const ESTIRON = 34;      // cuanto se estira la parte de abajo
 const COLETAZO = 48;     // cuanto se mueven las puntas
 const MARGEN = 90;       // espacio libre arriba y abajo para que no se corten
+const MOVIL = window.matchMedia('(pointer: coarse), (orientation: portrait)').matches;
+const FRANJA = MOVIL ? 10 : 4;  // ancho de cada franja que se dibuja
+const PAUSA = MOVIL ? 66 : 0;   // milisegundos minimos entre fotogramas
 
 function tentaculo(id, src, { linea, pegado, punta }) {
   const lienzo = document.getElementById(id);
   const pincel = lienzo.getContext('2d');
   const img = new Image();
+  let ultimo = 0;
 
   img.onload = () => {
     const dibujar = (ahora) => {
       const t = (ahora / 1000) * VELOCIDAD;
       requestAnimationFrame(dibujar);
       // escondido no hace falta redibujar
-      if (!lienzo.classList.contains('fuera')) return;
+      if (!lienzo.classList.contains('fuera') || ahora - ultimo < PAUSA) return;
+      ultimo = ahora;
       pincel.clearRect(0, 0, lienzo.width, lienzo.height);
-      for (let x = 0; x < img.width; x += 4) {
-        const ancho = Math.min(4, img.width - x);
+      for (let x = 0; x < img.width; x += FRANJA) {
+        const ancho = Math.min(FRANJA, img.width - x);
         // distancia al borde recto, que no se mueve: la ola nace ahi
         const lejos = pegado === 'izquierda' ? x : img.width - x;
         const fuerza = Math.min(lejos / 450, 1);
@@ -40,7 +45,7 @@ function tentaculo(id, src, { linea, pegado, punta }) {
     };
     requestAnimationFrame(dibujar);
   };
-  img.src = src;
+  img.src = MOVIL ? src.replace('img/', 'img/m/').replace('.png', '.webp') : src;
 }
 
 // medidas en pixeles de cada imagen
